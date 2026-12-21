@@ -26,8 +26,7 @@ import { judgeEvent, DEFAULT_WINDOWS } from './src/engine/timing.js';
 const $=id=>document.getElementById(id);
 const colors=['#20ed62','#ff365d','#ffd629','#229dff','#ff8a28'];
 let highway=null,transport=new AudioTransport($('music')),pointerInput=null,chart=null,scoreState=createScoreState(),active=false,paused=false,raf=0,lastFrame=0,pressBuffer=[],activeSustains=[],difficulty='MÉDIO',speed=1,calibration=0,usingCustomAudio=false,customChart=null,toastTimer=0;
-const DEMO_CHART={title:'Noite de Neon',artist:'Brazucas Original',bpm:120,offset:0,duration:32,events:[
-{time:2,lanes:[0]},{time:2.5,lanes:[1]},{time:3,lanes:[2]},{time:3.5,lanes:[3]},{time:4,lanes:[4]},{time:4.5,lanes:[2,4]},{time:5,lanes:[1]},{time:5.5,lanes:[0,3]},{time:6,lanes:[0],duration:1},{time:7,lanes:[2],type:'hopo'},{time:7.5,lanes:[3],type:'hopo'},{time:8,lanes:[1,4],starPower:true},{time:8.5,lanes:[2],starPower:true},{time:9,lanes:[0,3],starPower:true},{time:9.5,lanes:[4],starPower:true},{time:10,lanes:[1]},{time:10.5,lanes:[2,3]},{time:11,lanes:[0]},{time:11.5,lanes:[4]},{time:12,lanes:[1,2],duration:.75},{time:13,lanes:[3],type:'hopo'},{time:13.5,lanes:[2],type:'hopo'},{time:14,lanes:[0,4]},{time:14.5,lanes:[1]},{time:15,lanes:[2]},{time:15.5,lanes:[3,4]},{time:16,lanes:[0]},{time:16.5,lanes:[1]},{time:17,lanes:[2,4]},{time:17.5,lanes:[3]},{time:18,lanes:[0,2],starPower:true},{time:18.5,lanes:[1],starPower:true},{time:19,lanes:[4],starPower:true},{time:19.5,lanes:[2,3],starPower:true},{time:20,lanes:[0],duration:1.5},{time:22,lanes:[1,4]},{time:22.5,lanes:[2]},{time:23,lanes:[3]},{time:23.5,lanes:[4]},{time:24,lanes:[0,1]},{time:24.5,lanes:[2,3]},{time:25,lanes:[1,4]},{time:25.5,lanes:[0,2]},{time:26,lanes:[3,4]},{time:26.5,lanes:[1]},{time:27,lanes:[2]},{time:27.5,lanes:[0,4]},{time:28,lanes:[1,3]},{time:28.5,lanes:[2,4]},{time:29,lanes:[0,1,2]},{time:30,lanes:[2,3,4]},{time:31,lanes:[0,2,4]}]};
+let DEMO_CHART=null;
 let demoAudioPromise=null;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
 function openSelect(){show('select');}
@@ -58,7 +57,7 @@ function createDemoWav(){
  return new Blob([buffer],{type:'audio/wav'});
 }
 async function ensureDemoAudio(){
- if(!demoAudioPromise)demoAudioPromise=(async()=>{const file=createDemoWav();await transport.load(file);transport.audio.volume=Number($('vol').value)/100;return true})().catch(err=>{demoAudioPromise=null;throw err});
+ if(!demoAudioPromise)demoAudioPromise=(async()=>{if(!DEMO_CHART){const response=await fetch('./charts/brazucas-noite-de-neon.medium.json');if(!response.ok)throw new Error('Não foi possível carregar o chart de demonstração.');DEMO_CHART=await response.json();}if(!usingCustomAudio){const file=createDemoWav();await transport.load(file);}transport.audio.volume=Number($('vol').value)/100;return true})().catch(err=>{demoAudioPromise=null;throw err});
  return demoAudioPromise;
 }
 function buildPads(){
@@ -158,4 +157,5 @@ $('vol').oninput=e=>{$('volv').textContent=e.target.value+'%';transport.audio.vo
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pauseGame();});
 window.addEventListener('pagehide',()=>{transport.pause();});
 window.show=show;window.openSelect=openSelect;window.chooseDifficulty=chooseDifficulty;window.begin=begin;window.pauseGame=pauseGame;window.resumeGame=resumeGame;window.exitGame=exitGame;window.activatePower=activatePower;
+ensureDemoAudio().then(()=>{$('loadStatus').textContent='Demo original pronta para jogar. Para sua música, carregue o áudio e o chart correspondente.';}).catch(error=>{$('loadStatus').textContent='Falha ao preparar demo: '+error.message;});
 </script></body></html>

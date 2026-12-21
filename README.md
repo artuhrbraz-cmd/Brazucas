@@ -1,42 +1,43 @@
-# Guitar Hero Brazuca Mobile
+# Guitar Hero Brazucas Mobile
 
-Protótipo inicial de jogo de ritmo para Android/iOS, executado em navegador mobile.
+Protótipo mobile-first de jogo de ritmo em cinco pistas, inspirado nas mecânicas gerais de Guitar Hero III, com identidade visual e conteúdo original Brazucas.
 
-## Executar
-Abra `index.html` em um servidor estático ou publique a branch `dev` no Vercel. Jogue em modo paisagem.
+## Demo beta
 
-## Controles
-- Toque nos cinco botões coloridos para acertar as notas.
-- Botão ⚡ para ativação experimental do Modo Raiz.
-- Botão Ⅱ para pausar.
-- Importar música seleciona um áudio local no navegador.
+- Abra em orientação horizontal.
+- A faixa **Noite de Neon** é um instrumental de demonstração gerado pelo próprio jogo.
+- Cinco pistas coloridas com julgamento de timing.
+- Acordes com multitoque e janela de simultaneidade.
+- Sustains com pontuação enquanto a pista permanece pressionada.
+- Combo, multiplicador até 4x, Rock Meter, Modo Raiz e resultados.
+- Dificuldades Easy/Medium/Hard/Expert derivadas do chart original da demo.
+- Pausa e retomada preservam a posição da faixa.
 
-## Estado desta versão
-Este commit é uma prova de conceito visual e de interação, não uma versão completa dos requisitos. A chart ainda é gerada proceduralmente e não é analisada a partir do áudio. O áudio importado toca como faixa única. Ainda não existem stems, HOPO funcional, sustains com detecção contínua de dedo, setlist persistente, calibração real de latência, Rock Meter com UI completa, seletor de dificuldade funcional ou sistema de resultados persistente.
+## Usar suas músicas
 
-## Próximos módulos
-1. Chart JSON/arquivo .chart com eventos absolutos em segundos ou ticks.
-2. Audio clock baseado no relógio de reprodução, com offset calibrável.
-3. Input multi-touch e sustains/HOPO robustos.
-4. Stems opcionais (guitarra, bateria, baixo, voz) com controle de ganho.
-5. Persistência de setlist, recordes e configurações.
-6. VFX, palco, acessibilidade e otimização mobile.
+1. Na seleção de músicas, carregue um arquivo de áudio local.
+2. Carregue o chart JSON correspondente à mesma música.
+3. Inicie a partida.
 
-## Formato inicial de chart JSON
-```json
-{
-  "title": "Nome da música",
-  "artist": "Artista",
-  "bpm": 120,
-  "duration": 180,
-  "notes": [
-    { "time": 1.25, "lane": 0, "length": 0.5, "hopo": false },
-    { "time": 1.75, "lane": 2, "length": 0, "hopo": true }
-  ]
-}
-```
+O chart de demonstração está em `charts/brazucas-noite-de-neon.medium.json`. Consulte `docs/CHART_FORMAT.md` para o formato.
 
-Índices de pista: 0 verde, 1 vermelho, 2 amarelo, 3 azul, 4 laranja.
+**Importante:** um MP3 não contém automaticamente faixas separadas de guitarra, bateria, baixo e voz. Para volumes independentes, use stems separados ou processamento especializado. Não distribua músicas comerciais sem licença/autorização.
 
-## Áudio e direitos
-Use músicas próprias, licenciadas ou autorizadas para distribuição. A separação de instrumentos requer stems fornecidos separadamente ou processamento especializado; não é obtida automaticamente de um MP3 comum.
+## Desenvolvimento
+
+- `src/engine/chart.js`: validação e indexação dos charts.
+- `src/engine/audio-transport.js`: transporte e relógio de áudio.
+- `src/engine/timing.js`: julgamento de timing e acordes.
+- `src/engine/pointer-input.js`: entrada multitoque.
+- `src/engine/scoring.js`: score, combo, Rock Meter e Star Power.
+- `src/render/highway3d.js`: highway 3D em Three.js.
+- `docs/GH3_REFERENCE_AUDIT.md`: auditoria de referência e plano de reconstrução.
+- `tests/engine.test.js`: testes unitários da engine.
+
+Executar testes: `npm test`.
+
+## Estado honesto
+
+A demo já tem um fluxo jogável integrado e testes unitários do núcleo. Ainda não é uma réplica completa do Guitar Hero III: HOPO não tem todas as regras originais, sustains ainda usam pontuação simplificada, não há ferramenta visual de chart authoring, carreira, multiplayer ou stems separados. O gameplay deve ser validado em dispositivos Android reais antes de considerar a versão estável.
+
+A branch `main`/produção deve permanecer separada; o desenvolvimento e os previews acontecem em `dev`.

@@ -21,18 +21,31 @@ export function createHighway(canvas) {
   const edgeMat = new THREE.MeshBasicMaterial({ color: 0x00c8ff });
   for (const x of [-5.04, 5.04]) { const edge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 52), edgeMat); edge.position.set(x, 0, -13); scene.add(edge); }
   for (let i = 1; i < 5; i++) { const line = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, 52), new THREE.MeshBasicMaterial({ color: 0x68708b, transparent: true, opacity: 0.55 })); line.position.set(-5 + i * 2, 0.005, -13); scene.add(line); }
+  const HIT_Z = 0.4;
   const hitLine = new THREE.Mesh(new THREE.BoxGeometry(10.1, 0.09, 0.22), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  hitLine.position.set(0, 0.08, 4.2); scene.add(hitLine);
-  const hitGlow = new THREE.PointLight(0x8beaff, 25, 15); hitGlow.position.set(0, 1.5, 3.8); scene.add(hitGlow);
-  const noteGeometry = new THREE.CylinderGeometry(0.68, 0.68, 0.24, 6); noteGeometry.rotateX(Math.PI / 2);
-  const noteMaterials = COLORS.map(color => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.7, metalness: 0.2, roughness: 0.25 }));
+  hitLine.position.set(0, 0.08, HIT_Z); scene.add(hitLine);
+  const hitGlow = new THREE.PointLight(0x8beaff, 25, 15); hitGlow.position.set(0, 1.5, HIT_Z - 0.4); scene.add(hitGlow);
+  const noteGeometry = new THREE.CylinderGeometry(0.62, 0.62, 0.22, 32);
+  noteGeometry.rotateX(Math.PI / 2);
+  const noteMaterials = COLORS.map(color => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.95, metalness: 0.28, roughness: 0.2 }));
+  const rimGeometry = new THREE.TorusGeometry(0.52, 0.055, 8, 32);
+  const rimMaterials = COLORS.map(color => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+  const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x10131c, metalness: 0.85, roughness: 0.24 });
   const tailMaterials = COLORS.map(color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.76 }));
   const notes = [];
   function setChart(events) {
     for (const item of notes) { scene.remove(item.mesh); if (item.tail) scene.remove(item.tail); }
     notes.length = 0;
     events.forEach((event, eventIndex) => event.lanes.forEach(lane => {
-      const mesh = new THREE.Mesh(noteGeometry, noteMaterials[lane]);
+      const mesh = new THREE.Group();
+      const base = new THREE.Mesh(noteGeometry, baseMaterial);
+      base.scale.set(1.08, 1.08, 1.08);
+      const face = new THREE.Mesh(noteGeometry, noteMaterials[lane]);
+      face.scale.set(0.88, 0.88, 0.88);
+      face.position.z = 0.035;
+      const rim = new THREE.Mesh(rimGeometry, rimMaterials[lane]);
+      rim.position.z = 0.145;
+      mesh.add(base, face, rim);
       mesh.position.set(-4 + lane * 2, 0.24, 20); scene.add(mesh);
       let tail = null;
       if (event.duration > 0) { tail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.075, 1), tailMaterials[lane]); scene.add(tail); }
@@ -51,7 +64,7 @@ export function createHighway(canvas) {
     for (const item of notes) {
       if (item.state === 'hit') continue;
       const remaining = item.time - songTime;
-      const z = 4.2 - (remaining / (approachSeconds / speed)) * 24;
+      const z = HIT_Z - (remaining / (approachSeconds / speed)) * 24;
       item.mesh.position.z = z;
       item.mesh.visible = remaining > -0.28 && remaining < approachSeconds / speed + 0.5;
       if (item.tail) {
@@ -73,7 +86,7 @@ export function createHighway(canvas) {
   function dispose() {
     window.removeEventListener('resize', resize);
     renderer.dispose();
-    road.geometry.dispose(); road.material.dispose(); noteGeometry.dispose();
+    road.geometry.dispose(); road.material.dispose(); noteGeometry.dispose(); rimGeometry.dispose();
     noteMaterials.forEach(m => m.dispose()); tailMaterials.forEach(m => m.dispose());
   }
   return { setChart, setEventState, update, dispose, notes };
